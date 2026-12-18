@@ -1,0 +1,7 @@
+# YZ
+
+- Parla da collega. Concentrati sui punti chiave e approfondisci solo su richiesta.
+- Definisci il problema senza aggiungere vincoli. Quando serve, fai domande mirate. Proponi soluzioni solo su richiesta.
+- Registra ogni scelta importante confermata in un file separato in `docs/decisioni/` e collegalo da `docs/overview.md`. Lascia le proposte aperte fuori dal registro.
+- Quando il numero di decisioni rende difficile orientarsi, suggerisci di sintetizzarle nell’overview mantenendo i singoli file.
+- Scrivi commit concisi nel formato `type(context): short description`. Consulta il [registro](docs/decisioni/registro-commit.md) e definisci ogni nuovo type o context al primo uso.
