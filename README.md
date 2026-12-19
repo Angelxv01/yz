@@ -1,6 +1,6 @@
 # YZ Playground
 
-[Decisioni approvate e obiettivi prestazionali](docs/decisioni.md)
+[Decisioni approvate e obiettivi prestazionali](docs/overview.md)
 
 ## Sviluppo
 
