@@ -8,12 +8,23 @@
 - [Sintesi dell’overview](decisioni/sintesi.md)
 - [Formato dei commit](decisioni/formato-commit.md)
 - [Registro dei commit](decisioni/registro-commit.md)
+- [Compattamento delle regole a fine PR](decisioni/chiusura-pr.md)
 
-## Prodotto
+## Prodotto e architettura
 
-- [Piattaforma modulare](decisioni/piattaforma.md)
-- [Velocità](decisioni/velocita.md)
+- [Home modulare](decisioni/piattaforma.md)
+- [Core e plugin](decisioni/plugin.md)
 - [Compatibilità multipiattaforma](decisioni/compatibilita.md)
+- [Strumenti di sviluppo](decisioni/stack.md)
+- [Prestazioni e leggerezza](decisioni/velocita.md)
+- [Dati locali e uso offline](decisioni/dati.md)
+- [Ricordi, primo plugin](decisioni/ricordi.md)
+- [Backup e ripristino](decisioni/backup.md)
+
+## Prove e distribuzione
+
+- [Sandbox di test](decisioni/sandbox.md)
+- [Sandbox privata su ChatGPT Sites](decisioni/sites.md)
 
 ## [Metodo di lavoro](workflow/owner.md)
 
