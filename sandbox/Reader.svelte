@@ -10,8 +10,26 @@
   let input: HTMLInputElement, host: HTMLDivElement
   let select = $state<HTMLSelectElement>()
   let request = 0
+  let panel: HTMLDivElement
+  let expanded = $state(false)
+
+  async function toggleScreen() {
+    if (expanded) {
+      if (document.fullscreenElement === panel) await document.exitFullscreen()
+      expanded = false
+    } else {
+      // Keep a viewport-sized reader if native fullscreen is unavailable.
+      expanded = true
+      if (document.fullscreenEnabled) {
+        try { await panel.requestFullscreen() }
+        catch { /* Embedded browsers can deny fullscreen. */ }
+      }
+    }
+    host.focus({preventScroll:true})
+  }
 
   function clearBook() {
+    if (expanded) void toggleScreen()
     request++
     book = undefined
     message = ''
@@ -52,8 +70,9 @@
       await tick()
       if (id !== request) return
       host.focus({preventScroll:true})
-      window.scrollTo(0,0)
-      if (anchor) root.getElementById(anchor)?.scrollIntoView()
+      host.scrollTo(0,0)
+      const target = anchor && root.getElementById(anchor)
+      if (target) host.scrollTop = target.getBoundingClientRect().top - host.getBoundingClientRect().top
     } catch {
       if (id !== request) return
       if (select) select.selectedIndex = index
@@ -62,7 +81,11 @@
   }
 </script>
 
-<svelte:window ondragover={e => {e.preventDefault(); dragging = true}}
+<svelte:document onfullscreenchange={() => { expanded = document.fullscreenElement === panel }} />
+<svelte:window onkeydown={e => {
+    if (e.key === 'Escape' && expanded && !document.fullscreenElement) void toggleScreen()
+  }}
+  ondragover={e => {e.preventDefault(); dragging = true}}
   ondragleave={e => {if (!e.relatedTarget) dragging = false}}
   ondrop={e => {
     e.preventDefault()
@@ -71,20 +94,30 @@
     if (file) display(0,file)
   }} />
 
+{#if !book}
 <div class="line">
   <h1>EPUB</h1>
   <button class="light" onclick={close}>Chiudi plugin ×</button>
 </div>
+{/if}
 <input hidden type="file" accept=".epub,application/epub+zip" bind:this={input}
   onchange={() => {
     const file = input.files?.[0]
     if (file) display(0,file)
     input.value = ''
   }} />
-<div class="reader" class:dragging class:dark={dark && !!book}>
+<div bind:this={panel} class="reader" class:reading={!!book} class:expanded class:dragging class:dark={dark && !!book}>
   {#if book}
     <div class="line">
-      <b>{book.title}</b>
+      <b title={book.title}>{book.title}</b>
+      <button class="light screen" onclick={toggleScreen}
+        aria-label={expanded ? 'Esci da schermo intero' : 'Schermo intero'}
+        title={expanded ? 'Esci da schermo intero' : 'Schermo intero'}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d={expanded ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'}/>
+        </svg>
+        <span>{expanded ? 'Esci' : 'Schermo intero'}</span>
+      </button>
       <button class="light" onclick={clearBook}>Chiudi libro</button>
     </div>
     <nav>
@@ -105,7 +138,8 @@
     </div>
   {/if}
   <div role="status">{message}</div>
-  <div class="page" hidden={!book} bind:this={host} tabindex="-1" style:font-size={size+'px'}></div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling requires a focusable reading area) -->
+  <div class="page" hidden={!book} bind:this={host} tabindex="0" role="region" aria-label="Testo del libro" style:font-size={size+'px'}></div>
   {#if book}
     <nav>
       <button disabled={index === 0} onclick={() => display(index-1)}>← Indietro</button>
@@ -117,6 +151,36 @@
 
 <style>
   .reader { margin-top:24px; padding:clamp(12px,3vw,32px); border-radius:16px; overflow-wrap:anywhere }
+  :global(html:has(.reader.reading)) { overflow:hidden; overscroll-behavior:none }
+  :global(body:has(.reader.reading) header) { height:64px }
+  :global(main:has(.reader.reading)) { padding:0 }
+  .reading {
+    position:fixed; inset:64px 0 0; width:min(920px,100%); margin:0 auto;
+    display:flex; flex-direction:column; background:#faf9f5;
+    padding:12px clamp(12px,3vw,32px) max(10px,env(safe-area-inset-bottom));
+  }
+  .reading.expanded {
+    inset:0; width:100%; border-radius:0; padding-top:max(12px,env(safe-area-inset-top));
+  }
+  .reading .line { flex-wrap:nowrap; gap:8px }
+  .line b { flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+  .screen { display:flex; align-items:center; gap:7px }
+  .reading nav { margin:10px 0 0 }
+  .reading .page {
+    flex:1; min-height:0; width:100%; margin:10px auto 0; padding:0 10px;
+    overscroll-behavior:contain; scrollbar-gutter:stable;
+    border-block:1px solid #80968b55;
+  }
+  @media(max-width:600px) {
+    .screen span { display:none }
+    .reading nav { flex-wrap:nowrap }
+    select,nav button { padding:8px 7px }
+  }
+  @media(max-height:500px) {
+    :global(body:has(.reader.reading) header) { display:none }
+    .reading { top:0; padding-block:4px }
+    .reading nav, .reading .page { margin-top:4px }
+  }
   .dragging { outline:2px dashed currentColor }
   .dark { background:#182521; color:#f6f1e5; color-scheme:dark }
   .dark .light { color:#193e35 }
@@ -127,6 +191,6 @@
   nav { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:18px 0; flex-wrap:wrap }
   select,nav button { padding:10px; font-size:14px; border-radius:8px }
   select { min-width:0; flex:1 1 130px; max-width:100% }
-  .page { max-width:700px; margin:2em auto; font:normal 21px/1.7 Georgia,serif; overflow:auto; outline:none }
+  .page { max-width:700px; font:normal 21px/1.7 Georgia,serif; overflow:auto; outline:none }
   [role=status]:not(:empty) { text-align:center; padding:12px }
 </style>

@@ -33,3 +33,4 @@
 - [Organizzazione delle chat](decisioni/nomi-chat.md)
 - [Altre AI gratuite](decisioni/ai-gratuite.md)
 - [Lettore EPUB](decisioni/epub.md)
+- [Vista di lettura EPUB](decisioni/epub-schermo.md)
