@@ -32,3 +32,4 @@
 - [Ciclo di vita delle chat](decisioni/ciclo-chat.md)
 - [Organizzazione delle chat](decisioni/nomi-chat.md)
 - [Altre AI gratuite](decisioni/ai-gratuite.md)
+- [Lettore EPUB](decisioni/epub.md)

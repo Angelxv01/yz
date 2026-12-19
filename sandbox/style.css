@@ -33,3 +33,11 @@ textarea{height:190px;resize:vertical}
 .entry p{white-space:pre-wrap}
 strong{display:block;margin-top:8px}
 @media(max-width:680px){section,article{display:block}.art{width:100%;height:220px;margin-bottom:20px}.book{transform:rotate(-13deg) scale(.8)}form{margin-bottom:26px;padding:16px}main{padding:30px 0}header{font-size:16px;gap:8px}}
+
+.plugins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.plugins article{display:block}
+.plugins .art{width:100%;height:220px;margin-bottom:22px}
+.plugins .book{transform:rotate(-13deg) scale(.8)}
+.scenery{background:#f7f1e5}
+.scenery canvas{width:100%;height:auto}
+@media(max-width:680px){.plugins{grid-template-columns:1fr}}

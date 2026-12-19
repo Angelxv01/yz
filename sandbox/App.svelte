@@ -1,4 +1,7 @@
 <script lang="ts">
+  import epub from '../plugins/epub/index.ts'
+  import Reader from './Reader.svelte'
+  import { drawLandscape } from './landscape.ts'
   import Backup from './Backup.svelte'
   import { createCore } from '../packages/core/index.ts'
   import { openStorage } from '../packages/storage/index.ts'
@@ -7,7 +10,9 @@
 
   const core = createCore(openStorage)
   const open = core.register(ricordi)
-  const [plugin] = core.list()
+  const openReader = core.registerStateless(epub)
+  let reader = $state.raw<Awaited<ReturnType<typeof openReader>>>()
+  const [plugin, readerPlugin] = core.list()
   let session = $state.raw<Awaited<ReturnType<typeof open>>>()
   let rows = $state<RecordData[]>([])
   let query = $state(''), limit = $state(20)
@@ -67,8 +72,11 @@
 
 <header><b>YZ</b> Playground <small>Sandbox</small></header>
 <main>
-{#if !session}
+{#if reader}
+  <Reader readBook={reader.readBook} close={() => { reader = undefined; status = 'Lettore chiuso' }} />
+{:else if !session}
   <h1>Plugin disponibili</h1>
+  <div class="plugins">
   <article>
     <div class="art" aria-hidden="true"><div class="book"><i></i>✳</div></div>
     <div><small>Diario personale</small>
@@ -77,6 +85,15 @@
       <button disabled={busy} onclick={() => run('Apertura', async () => {session = await open(); select()})}>Apri Ricordi　↗</button>
     </div>
   </article>
+  <article>
+    <div class="art scenery" aria-hidden="true"><canvas width="1260" height="492" use:drawLandscape></canvas></div>
+    <div><small>Lettore di libri</small>
+      <h2>{readerPlugin.name}</h2>
+      <p>Apri un libro dal dispositivo e leggilo capitolo per capitolo.</p>
+      <button disabled={busy} onclick={() => run('Apertura', async () => { reader = await openReader() })}>Apri EPUB　↗</button>
+    </div>
+  </article>
+  </div>
 {:else}
   <div class="line"><h1>Ricordi</h1>
     <button class="light" disabled={busy} onclick={() => {
@@ -131,5 +148,5 @@
   </section>
 {/if}
 {#if error}<p role="alert">{error}</p>{/if}
-<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>
+{#if !reader}<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>{/if}
 </main>

@@ -16,5 +16,9 @@
     "svelte-check": "^4.8.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.1",
+    "jszip": "^3.10.2"
   }
 }
