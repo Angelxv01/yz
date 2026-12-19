@@ -8,14 +8,16 @@ export async function openStorage(pluginId: string): Promise<Storage> {
     }
   })
   return {
+    get: id => db.get('records', id),
+    async put(row) { await db.put('records', row) },
     snapshot: () => db.getAll('records'),
-    async appendIfUnchanged(before, rows) {
+    async appendIfUnchanged(before, rows, updates = []) {
       const tx = db.transaction('records', 'readwrite')
       const current = await tx.store.getAll()
       if (JSON.stringify(current) !== JSON.stringify(before)) {
         throw new Error('Archivio modificato. Seleziona di nuovo il backup.')
       }
-      await Promise.all([tx.done, ...rows.map(row => tx.store.add(row))])
+      await Promise.all([tx.done, ...rows.map(row => tx.store.add(row)), ...updates.map(row => tx.store.put(row))])
     },
     async add(row) { await db.add('records', row) },
     async replace(row) {

@@ -1,1 +1,1 @@
-{"id":"epub","name":"EPUB","version":"1.0.0","permissions":[]}
+{"id":"epub","name":"EPUB","version":"1.0.0","permissions":["storage"]}

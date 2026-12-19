@@ -1,9 +1,34 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte'
-  import type { Book, readBook as read } from '../plugins/epub/epub.js'
+  import type { Book } from '../plugins/epub/epub.js'
   import { drawLandscape } from './landscape.ts'
 
-  let { readBook, close }: { readBook: typeof read, close: () => void } = $props()
+  import Backup from './Backup.svelte'
+  import type { createBackup } from '../packages/core/backup.ts'
+  import { percentage, type activate } from '../plugins/epub/progress.ts'
+  import { textPosition } from './textPosition.ts'
+
+  let { api, backup, close }: {
+    api: ReturnType<typeof activate>, backup: ReturnType<typeof createBackup>, close: () => void
+  } = $props()
+  let position: ReturnType<typeof textPosition> | undefined
+  let percent = $state(0), warning = $state('')
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  function save() {
+    clearTimeout(timer)
+    timer = undefined
+    if (!book || !position) return
+    const end = host.scrollHeight - host.clientHeight - host.scrollTop <= 2
+    const point = { section:index, offset:position.read(), end }
+    percent = percentage(book.lengths, point)
+    api.save(book, point).then(() => { warning = '' }).catch(() => {
+      warning = 'Impossibile salvare la posizione su questo dispositivo.'
+    })
+  }
+  function scheduleSave() {
+    if (position && !timer) timer = setTimeout(save, 180)
+  }
   let book = $state.raw<Book>()
   let index = $state(0), size = $state(21), dark = $state(false)
   let message = $state(''), dragging = $state(false)
@@ -29,6 +54,8 @@
   }
 
   function clearBook() {
+    save()
+    position = undefined
     if (expanded) void toggleScreen()
     request++
     book = undefined
@@ -36,14 +63,16 @@
     host.shadowRoot?.replaceChildren()
     window.scrollTo(0,0)
   }
-  onDestroy(() => { request++ })
+  onDestroy(() => { clearTimeout(timer); request++ })
 
   async function display(i: number, file?: File, anchor = '') {
     const id = ++request
     message = 'Apertura…'
     try {
-      const current = file ? await readBook(file) : book
+      const current = file ? await api.readBook(file) : book
       if (!current) return
+      const saved = file ? await api.resume(current.id) : undefined
+      if (saved && saved.section < current.names.length) i = saved.section
       const fragment = await current.section(i)
       if (id !== request) return
       const root = host.shadowRoot ?? host.attachShadow({mode:'open'})
@@ -63,16 +92,29 @@
           display(Number(link.dataset.index), undefined, link.dataset.anchor)
         }
       }
+      if (file && book && current.id !== book.id) save()
+      clearTimeout(timer)
+      timer = undefined
+      position = undefined
+      const locator = textPosition(fragment,host)
       root.replaceChildren(style,fragment)
       book = current
       index = i
       message = ''
       await tick()
       if (id !== request) return
+      if (saved || anchor) {
+        await Promise.allSettled([...root.querySelectorAll('img')].map(img => img.decode()))
+        if (id !== request) return
+      }
       host.focus({preventScroll:true})
       host.scrollTo(0,0)
+      if (saved?.end) host.scrollTop = host.scrollHeight
+      else if (saved) locator.restore(saved.offset)
       const target = anchor && root.getElementById(anchor)
       if (target) host.scrollTop = target.getBoundingClientRect().top - host.getBoundingClientRect().top
+      position = locator
+      save()
     } catch {
       if (id !== request) return
       if (select) select.selectedIndex = index
@@ -81,8 +123,8 @@
   }
 </script>
 
-<svelte:document onfullscreenchange={() => { expanded = document.fullscreenElement === panel }} />
-<svelte:window onkeydown={e => {
+<svelte:document onvisibilitychange={() => { if (document.hidden) save() }} onfullscreenchange={() => { expanded = document.fullscreenElement === panel }} />
+<svelte:window onpagehide={save} onkeydown={e => {
     if (e.key === 'Escape' && expanded && !document.fullscreenElement) void toggleScreen()
   }}
   ondragover={e => {e.preventDefault(); dragging = true}}
@@ -137,19 +179,24 @@
       Il file resta sul tuo dispositivo
     </div>
   {/if}
-  <div role="status">{message}</div>
+  <div role="status">{message || warning}</div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling requires a focusable reading area) -->
-  <div class="page" hidden={!book} bind:this={host} tabindex="0" role="region" aria-label="Testo del libro" style:font-size={size+'px'}></div>
+  <div class="page" onscroll={scheduleSave} hidden={!book} bind:this={host} tabindex="0" role="region" aria-label="Testo del libro" style:font-size={size+'px'}></div>
   {#if book}
     <nav>
       <button disabled={index === 0} onclick={() => display(index-1)}>← Indietro</button>
-      {index+1} / {book.names.length}
+      <div class="progress">{index+1} / {book.names.length} · <b>{percent}%</b></div>
       <button disabled={index === book.names.length-1} onclick={() => display(index+1)}>Avanti →</button>
     </nav>
   {/if}
 </div>
 
+{#if !book}
+  <Backup {backup} disabled={message === 'Apertura…'} progress />
+{/if}
+
 <style>
+  .progress { font-size:14px; text-align:center; font-variant-numeric:tabular-nums }
   .reader { margin-top:24px; padding:clamp(12px,3vw,32px); border-radius:16px; overflow-wrap:anywhere }
   :global(html:has(.reader.reading)) { overflow:hidden; overscroll-behavior:none }
   :global(body:has(.reader.reading) header) { height:64px }

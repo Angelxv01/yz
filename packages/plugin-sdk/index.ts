@@ -6,8 +6,10 @@ export interface RecordData {
 }
 
 export interface Storage {
+  get(id: string): Promise<RecordData | undefined>
+  put(row: RecordData): Promise<void>
   snapshot(): Promise<RecordData[]>
-  appendIfUnchanged(before: RecordData[], rows: RecordData[]): Promise<void>
+  appendIfUnchanged(before: RecordData[], rows: RecordData[], updates?: RecordData[]): Promise<void>
   add(row: RecordData): Promise<void>
   replace(row: RecordData): Promise<void>
   remove(id: string): Promise<void>
@@ -15,7 +17,12 @@ export interface Storage {
   close(): void
 }
 
+export interface BackupPolicy {
+  validate(row: RecordData): void
+  replace(incoming: RecordData, local: RecordData): boolean
+}
+
 export interface Plugin<T> {
   manifest: { id: string, name: string, version: string, permissions: string[] }
-  load(): Promise<{ activate(storage: Storage): T }>
+  load(): Promise<{ activate(storage: Storage): T, backupPolicy?: BackupPolicy }>
 }

@@ -34,3 +34,4 @@
 - [Altre AI gratuite](decisioni/ai-gratuite.md)
 - [Lettore EPUB](decisioni/epub.md)
 - [Vista di lettura EPUB](decisioni/epub-schermo.md)
+- [Progressi di lettura EPUB](decisioni/epub-progressi.md)

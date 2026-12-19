@@ -23,7 +23,7 @@ export function createCore(openStorage: (id: string) => Promise<Storage>) {
         const module = await load()
         const storage = await openStorage(id)
         try {
-          return { backup: createBackup(id, storage), api: module.activate(storage), close: () => storage.close() }
+          return { backup: createBackup(id, storage, module.backupPolicy), api: module.activate(storage), close: () => storage.close() }
         } catch (error) {
           storage.close()
           throw error

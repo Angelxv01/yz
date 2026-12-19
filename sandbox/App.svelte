@@ -10,7 +10,7 @@
 
   const core = createCore(openStorage)
   const open = core.register(ricordi)
-  const openReader = core.registerStateless(epub)
+  const openReader = core.register(epub)
   let reader = $state.raw<Awaited<ReturnType<typeof openReader>>>()
   const [plugin, readerPlugin] = core.list()
   let session = $state.raw<Awaited<ReturnType<typeof open>>>()
@@ -73,7 +73,7 @@
 <header><b>YZ</b> Playground <small>Sandbox</small></header>
 <main>
 {#if reader}
-  <Reader readBook={reader.readBook} close={() => { reader = undefined; status = 'Lettore chiuso' }} />
+  <Reader api={reader.api} backup={reader.backup} close={() => { reader?.close(); reader = undefined; status = 'Lettore chiuso' }} />
 {:else if !session}
   <h1>Plugin disponibili</h1>
   <div class="plugins">

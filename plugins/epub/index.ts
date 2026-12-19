@@ -1,3 +1,3 @@
 import manifest from './manifest.json' with { type: 'json' }
 
-export default { manifest, load: () => import('./epub.js') }
+export default { manifest, load: () => import('./progress.ts') }

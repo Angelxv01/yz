@@ -16,7 +16,9 @@ function resolve(path, relativeTo = '') {
 
 export async function readBook(file) {
   const parser = new DOMParser()
-  const zip = await JSZip.loadAsync(await file.arrayBuffer())
+  const bytes = await file.arrayBuffer()
+  const [zip, digest] = await Promise.all([JSZip.loadAsync(bytes), crypto.subtle.digest('SHA-256',bytes)])
+  const id = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('')
   async function xml(path) {
     const entry = zip.file(path)
     if (!entry) throw Error('Missing document')
@@ -91,5 +93,15 @@ export async function readBook(file) {
     }
     return fragment
   }
-  return { title, section, names: paths.map((p,i) => labels.get(p) || 'Sezione ' + (i+1)) }
+  const author = elements(opf,'creator').map(el => el.textContent.trim()).join(', ')
+  // Count text only, without decoding images or retaining chapter DOMs.
+  const lengths = []
+  for (const path of paths) {
+    try {
+      const body = elements(await xml(path), 'body')[0]
+      body.querySelectorAll('style,script,svg').forEach(el => el.remove())
+      lengths.push(Math.max(1,body.textContent.length))
+    } catch { lengths.push(1) }
+  }
+  return { id, author, lengths, title, section, names: paths.map((p,i) => labels.get(p) || 'Sezione ' + (i+1)) }
 }

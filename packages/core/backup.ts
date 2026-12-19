@@ -1,4 +1,4 @@
-import type { RecordData, Storage } from '../plugin-sdk/index.ts'
+import type { BackupPolicy, RecordData, Storage } from '../plugin-sdk/index.ts'
 
 const invalid = 'Backup non valido, danneggiato o incompatibile.'
 const signature = ({date, title, text}: RecordData) => JSON.stringify([date, title, text])
@@ -32,7 +32,7 @@ async function parse(json: string, plugin: string): Promise<RecordData[]> {
   }
 }
 
-export function createBackup(plugin: string, storage: Storage) {
+export function createBackup(plugin: string, storage: Storage, policy?: BackupPolicy) {
   return {
     async exportJSON() {
       const records = await storage.snapshot()
@@ -41,13 +41,22 @@ export function createBackup(plugin: string, storage: Storage) {
     },
     async preview(json: string) {
       const incoming = await parse(json, plugin)
+      if (policy) {
+        try { incoming.forEach(policy.validate) }
+        catch { throw new Error(invalid) }
+      }
       const before = await storage.snapshot()
-      const local = new Map(before.map(row => [row.id, signature(row)]))
-      const existing = new Set(local.values())
+      const local = new Map(before.map(row => [row.id, row]))
+      const existing = new Set(before.map(signature))
+      const updates: RecordData[] = []
       const additions: RecordData[] = []
       let conflicts = 0
       for (const row of incoming) {
-        if (!local.has(row.id)) additions.push(row)
+        const found = local.get(row.id)
+        if (!found) additions.push(row)
+        else if (policy) {
+          if (policy.replace(row, found)) updates.push(row)
+        }
         else if (!existing.has(signature(row))) {
           conflicts++
           additions.push({ ...row, id: crypto.randomUUID() })
@@ -55,9 +64,10 @@ export function createBackup(plugin: string, storage: Storage) {
       }
       return {
         added: additions.length,
+        updated: updates.length,
         conflicts,
-        skipped: incoming.length - additions.length,
-        confirm: () => storage.appendIfUnchanged(before, additions)
+        skipped: incoming.length - additions.length - updates.length,
+        confirm: () => storage.appendIfUnchanged(before, additions, updates)
       }
     }
   }
