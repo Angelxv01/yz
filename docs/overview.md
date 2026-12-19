@@ -35,3 +35,4 @@
 - [Lettore EPUB](decisioni/epub.md)
 - [Vista di lettura EPUB](decisioni/epub-schermo.md)
 - [Progressi di lettura EPUB](decisioni/epub-progressi.md)
+- [Note e sottolineature EPUB](decisioni/epub-annotazioni.md)

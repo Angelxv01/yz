@@ -1,3 +1,4 @@
+import { annotations, decodeAnnotations } from './annotations.ts'
 import type { RecordData, Storage } from '../../packages/plugin-sdk/index.ts'
 import { readBook, type Book } from './epub.js'
 
@@ -26,13 +27,14 @@ function decode(row: RecordData): Position {
 }
 
 export const backupPolicy = {
-  validate: decode,
+  validate: (row: RecordData) => row.id.startsWith('marks:') ? decodeAnnotations(row) : decode(row),
   replace: (incoming: RecordData, local: RecordData) => incoming.date > local.date
 }
 
 export function activate(storage: Storage) {
   return {
     readBook,
+    ...annotations(storage),
     async resume(id: string) {
       const row = await storage.get(id)
       return row && decode(row)

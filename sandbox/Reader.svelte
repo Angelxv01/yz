@@ -3,6 +3,9 @@
   import type { Book } from '../plugins/epub/epub.js'
   import { drawLandscape } from './landscape.ts'
 
+  import Annotations from './Annotations.svelte'
+  import { paint } from './underlines.ts'
+  import type { Highlight } from '../plugins/epub/annotations.ts'
   import Backup from './Backup.svelte'
   import type { createBackup } from '../packages/core/backup.ts'
   import { percentage, type activate } from '../plugins/epub/progress.ts'
@@ -11,6 +14,19 @@
   let { api, backup, close }: {
     api: ReturnType<typeof activate>, backup: ReturnType<typeof createBackup>, close: () => void
   } = $props()
+  let chapter = $state.raw<HTMLElement>()
+  let items = $state.raw<Highlight[]>([])
+
+  async function persist(next: Highlight[]) {
+    const element = chapter
+    if (!book || !element) return
+    await api.saveHighlights(book,index,next)
+    if (chapter !== element) return
+    items = next
+    paint(element,items)
+    position = textPosition(element,host)
+  }
+
   let position: ReturnType<typeof textPosition> | undefined
   let percent = $state(0), warning = $state('')
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -63,6 +79,8 @@
     position = undefined
     if (expanded) void toggleScreen()
     request++
+    chapter = undefined
+    items = []
     book = undefined
     message = ''
     host.shadowRoot?.replaceChildren()
@@ -79,7 +97,7 @@
       const previous = file ? await api.resume(current.id) : undefined
       const saved = previous && previous.section < current.names.length ? previous : undefined
       if (saved) i = saved.section
-      const fragment = await current.section(i)
+      const [fragment, marks] = await Promise.all([current.section(i), api.highlights(current,i)])
       if (id !== request) return
       const root = host.shadowRoot ?? host.attachShadow({mode:'open'})
       const style = document.createElement('style')
@@ -88,6 +106,8 @@
         h1,h2,h3 { line-height:1.25 }
         h1 { font-size:1.65em }
         a { color:inherit }
+        mark[data-yz] { color:inherit; background:#ebba4826; text-decoration:underline 2px #d49b26; text-underline-offset:.18em; cursor:pointer }
+        mark[data-yz]:hover { background:#ebba4850 }
         img { display:block; max-width:100%; max-height:68vh; margin:auto }
         figure { margin:1em 0 }
         pre { white-space:pre-wrap }
@@ -102,8 +122,13 @@
       clearTimeout(timer)
       timer = undefined
       position = undefined
-      const locator = textPosition(fragment,host)
-      root.replaceChildren(style,fragment)
+      const element = document.createElement('div')
+      element.append(fragment)
+      items = marks
+      paint(element,items)
+      const locator = textPosition(element,host)
+      root.replaceChildren(style,element)
+      chapter = element
       book = current
       index = i
       message = ''
@@ -190,6 +215,11 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling requires a focusable reading area) -->
   <div class="page" onscroll={scheduleSave} hidden={!book} bind:this={host} tabindex="0" role="region" aria-label="Testo del libro" style:font-size={size+'px'}></div>
   {#if book}
+    {#if chapter}
+      {#key chapter}
+        <Annotations {chapter} {items} {persist} />
+      {/key}
+    {/if}
     <nav>
       <button disabled={index === 0} onclick={() => display(index-1)}>← Indietro</button>
       <div class="progress">{index+1} / {book.names.length} · <b>{percent}%</b></div>

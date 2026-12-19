@@ -37,3 +37,5 @@ I test usano IndexedDB simulato. Il test manuale in Chromium via HTTP copre le f
 ## Lettore EPUB
 
 Scegli **Apri EPUB** e seleziona o trascina un libro senza DRM. Il lettore mostra una sezione alla volta con testo ridimensionabile, immagini e collegamenti interni. Identifica il file tramite SHA-256 e salva automaticamente i progressi in IndexedDB. Il libro resta sul dispositivo. Per trasferire le posizioni, chiudi il libro, apri **Backup e ripristino**, esporta il JSON e importalo nello stesso plugin sul dispositivo di destinazione. Riapri una copia identica del file, anche rinominata.
+
+Seleziona del testo e scegli **Sottolinea** oppure **+ Nota**. Tocca una sottolineatura per leggere le note, aggiungerne altre o eliminare la sottolineatura con tutte le sue note. Il backup JSON include anche le note e le citazioni in chiaro. In caso di conflitto, per ciascuna sezione prevale l’intero gruppo di annotazioni più recente.

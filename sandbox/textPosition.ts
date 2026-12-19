@@ -1,5 +1,5 @@
 // Index only chapter text, excluding the reader stylesheet in the shadow root.
-export function textPosition(fragment: DocumentFragment, host: HTMLElement) {
+export function textPosition(fragment: Node, host: HTMLElement) {
   const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT)
   const nodes: { text: Text, start: number }[] = []
   let length = 0

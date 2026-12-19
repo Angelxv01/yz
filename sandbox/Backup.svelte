@@ -43,7 +43,7 @@
     perform(async () => {
       await selected.confirm()
       plan = undefined
-      message = progress ? 'Progressi ripristinati: ' + (selected.added + selected.updated) : 'Ripristino completato. Ricordi aggiunti: ' + selected.added
+      message = progress ? 'Progressi ripristinati e sezioni annotate: ' + (selected.added + selected.updated) : 'Ripristino completato. Ricordi aggiunti: ' + selected.added
       restored()
     })
   }
@@ -52,7 +52,7 @@
 <details>
   <summary>Backup e ripristino</summary>
   {#if progress}
-    <p>Il JSON contiene titoli, autori, impronte dei file e progressi in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
+    <p>Il JSON contiene titoli, autori, impronte dei file, progressi, sottolineature, note e citazioni in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
   {:else}
   <p>Il file JSON contiene tutti i ricordi salvati, anche quelli esclusi dalla ricerca. È in chiaro. Conservalo in un luogo sicuro.</p>
   {/if}
@@ -63,7 +63,7 @@
     {#if plan}
       {#if progress}
         <p>Nuovi: {plan.added} · Da aggiornare: {plan.updated} · Invariati: {plan.skipped}</p>
-        <p>Per ogni libro verrà mantenuta la posizione con la data più recente.</p>
+        <p>Vince la posizione più recente per libro. Per ogni sezione, la versione più recente delle annotazioni sostituisce quella precedente.</p>
       {:else}
       <p>Da aggiungere: {plan.added} · Già presenti: {plan.skipped} · Conflitti: {plan.conflicts}</p>
       <p>Le voci attuali restano intatte. Le versioni in conflitto vengono aggiunte come copie.</p>
