@@ -5,6 +5,7 @@ Per ogni categoria usa un solo nome per significato e un solo significato per no
 ## Type — natura della modifica
 
 - `docs` — modifica alla documentazione.
+- `feat` — introduzione di una funzionalità.
 
 ## Context — ambito interessato
 
