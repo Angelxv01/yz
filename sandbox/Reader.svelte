@@ -15,10 +15,15 @@
   let percent = $state(0), warning = $state('')
   let timer: ReturnType<typeof setTimeout> | undefined
 
+  // A restored line can wrap differently or be clamped by the viewport.
+  // Keep the original text anchor until the reader actually scrolls.
+  let restoredTop: number | undefined
+
   function save() {
     clearTimeout(timer)
     timer = undefined
-    if (!book || !position) return
+    if (!book || !position || host.scrollTop === restoredTop) return
+    restoredTop = undefined
     const end = host.scrollHeight - host.clientHeight - host.scrollTop <= 2
     const point = { section:index, offset:position.read(), end }
     percent = percentage(book.lengths, point)
@@ -71,8 +76,9 @@
     try {
       const current = file ? await api.readBook(file) : book
       if (!current) return
-      const saved = file ? await api.resume(current.id) : undefined
-      if (saved && saved.section < current.names.length) i = saved.section
+      const previous = file ? await api.resume(current.id) : undefined
+      const saved = previous && previous.section < current.names.length ? previous : undefined
+      if (saved) i = saved.section
       const fragment = await current.section(i)
       if (id !== request) return
       const root = host.shadowRoot ?? host.attachShadow({mode:'open'})
@@ -109,12 +115,13 @@
       }
       host.focus({preventScroll:true})
       host.scrollTo(0,0)
-      if (saved?.end) host.scrollTop = host.scrollHeight
-      else if (saved) locator.restore(saved.offset)
+      if (saved) locator.restore(saved.offset)
       const target = anchor && root.getElementById(anchor)
       if (target) host.scrollTop = target.getBoundingClientRect().top - host.getBoundingClientRect().top
       position = locator
-      save()
+      restoredTop = saved ? host.scrollTop : undefined
+      if (saved) percent = percentage(current.lengths, saved)
+      else save()
     } catch {
       if (id !== request) return
       if (select) select.selectedIndex = index

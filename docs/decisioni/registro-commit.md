@@ -6,6 +6,7 @@ Per ogni categoria usa un solo nome per significato e un solo significato per no
 
 - `docs` — modifica alla documentazione.
 - `feat` — introduzione di una funzionalità.
+- `fix` — correzione di un errore.
 
 ## Context — ambito interessato
 

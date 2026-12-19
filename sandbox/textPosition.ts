@@ -39,7 +39,11 @@ export function textPosition(fragment: DocumentFragment, host: HTMLElement) {
     restore(offset: number) {
       if (!offset) return
       const node = nodes[first(nodes.length, i => nodes[i].start + nodes[i].text.length > offset)]
-      if (!node) return
+      if (!node) {
+        // The text index ends before a trailing image or other non-text content.
+        if (offset >= length) host.scrollTop = host.scrollHeight
+        return
+      }
       const line = rect(node.text,Math.max(0,offset-node.start))
       host.scrollTop += line.top - host.getBoundingClientRect().top - host.clientTop
     }
