@@ -41,3 +41,6 @@ strong{display:block;margin-top:8px}
 .scenery{background:#f7f1e5}
 .scenery canvas{width:100%;height:auto}
 @media(max-width:680px){.plugins{grid-template-columns:1fr}}
+.plugins .garden{display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 75% 130%,#7daf81 44%,transparent 44.4%),radial-gradient(ellipse at 5% 130%,#aac990 52%,transparent 52.4%),#e0efe8}
+.garden svg{width:26%;filter:drop-shadow(0 6px 3px #294b3920);transform:translateY(12px)}
+.garden svg:nth-child(2){width:34%;margin:0 -4%;transform:translateY(-21px) rotate(15deg)}

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import tracker from '../plugins/tracker/index.ts'
+  import Tracker from './Tracker.svelte'
+  import Flower from './Flower.svelte'
   import epub from '../plugins/epub/index.ts'
   import Reader from './Reader.svelte'
   import { drawLandscape } from './landscape.ts'
@@ -12,7 +15,9 @@
   const open = core.register(ricordi)
   const openReader = core.register(epub)
   let reader = $state.raw<Awaited<ReturnType<typeof openReader>>>()
-  const [plugin, readerPlugin] = core.list()
+  const openTracker = core.register(tracker)
+  let album = $state.raw<Awaited<ReturnType<typeof openTracker>>>()
+  const [plugin, readerPlugin, trackerPlugin] = core.list()
   let session = $state.raw<Awaited<ReturnType<typeof open>>>()
   let rows = $state<RecordData[]>([])
   let query = $state(''), limit = $state(20)
@@ -72,7 +77,9 @@
 
 <header><b>YZ</b> Playground <small>Sandbox</small></header>
 <main>
-{#if reader}
+{#if album}
+  <Tracker session={album} close={() => { album?.close(); album = undefined; status = 'Tracker chiuso' }} />
+{:else if reader}
   <Reader api={reader.api} backup={reader.backup} close={() => { reader?.close(); reader = undefined; status = 'Lettore chiuso' }} />
 {:else if !session}
   <h1>Plugin disponibili</h1>
@@ -91,6 +98,16 @@
       <h2>{readerPlugin.name}</h2>
       <p>Apri un libro dal dispositivo e leggilo capitolo per capitolo.</p>
       <button disabled={busy} onclick={() => run('Apertura', async () => { reader = await openReader() })}>Apri EPUB　↗</button>
+    </div>
+  </article>
+  <article>
+    <div class="art garden" aria-hidden="true">
+      <Flower color="粉色"/><Flower color="白色"/><Flower color="黄色"/>
+    </div>
+    <div><small>Petit Planet · 星布谷地</small>
+      <h2>{trackerPlugin.name}</h2>
+      <p>Spunta i fiori che hai e scopri gli incroci che ti mancano.</p>
+      <button disabled={busy} onclick={() => run('Apertura', async () => { album = await openTracker() })}>Apri Tracker　↗</button>
     </div>
   </article>
   </div>
@@ -148,5 +165,5 @@
   </section>
 {/if}
 {#if error}<p role="alert">{error}</p>{/if}
-{#if !reader}<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>{/if}
+{#if !reader && !album}<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>{/if}
 </main>

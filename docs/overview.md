@@ -19,6 +19,10 @@
 - [Prestazioni e leggerezza](decisioni/velocita.md)
 - [Dati locali e uso offline](decisioni/dati.md)
 - [Ricordi, primo plugin](decisioni/ricordi.md)
+- [YZ Tracker, collezioni di più giochi](decisioni/tracker.md)
+- [Catalogo e interfaccia per gioco](decisioni/tracker-giochi.md)
+- [Fiori e incroci di Petit Planet](decisioni/tracker-petit-planet.md)
+- [Catalogo locale di Tracker](decisioni/tracker-catalogo.md)
 - [Backup e ripristino](decisioni/backup.md)
 
 ## Prove e distribuzione
