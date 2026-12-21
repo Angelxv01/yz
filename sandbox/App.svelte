@@ -126,7 +126,7 @@
       report('Chiusura',start)
     }}>Chiudi plugin ×</button>
   </div>
-  <Backup backup={session.backup} {editing} disabled={busy} restored={() => {query = ""; limit = 20; refresh()}} />
+  <Backup plugin="Ricordi" backup={session.backup} {editing} disabled={busy} restored={() => {query = ""; limit = 20; refresh()}} />
   <section>
     <form onsubmit={e => {e.preventDefault(); save()}}>
       <fieldset disabled={busy}>

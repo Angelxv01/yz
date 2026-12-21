@@ -229,7 +229,7 @@
 </div>
 
 {#if !book}
-  <Backup {backup} disabled={message === 'Apertura…'} progress />
+  <Backup plugin="EPUB" {backup} disabled={message === 'Apertura…'} />
 {/if}
 
 <style>

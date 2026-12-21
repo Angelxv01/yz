@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { createBackup } from '../packages/core/backup.ts'
   type Backup = ReturnType<typeof createBackup>
-  let { backup, disabled, restored = () => {}, progress = false, editing = '' }: {
-    backup: Backup, disabled: boolean, restored?: () => void, progress?: boolean, editing?: string
+  let { backup, disabled, restored = () => {}, plugin, editing = '' }: {
+    backup: Backup, disabled: boolean, restored?: () => void, plugin: 'Ricordi' | 'EPUB' | 'Tracker', editing?: string
   } = $props()
   let plan = $state.raw<Awaited<ReturnType<Backup['preview']>>>()
   let busy = $state(false), message = $state('')
@@ -23,7 +23,7 @@
       const blob = new Blob([await backup.exportJSON()], {type:'application/json'})
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
-      link.download = (progress ? 'EPUB-' : 'Ricordi-') + new Date().toISOString().replaceAll(':','-') + '.json'
+      link.download = plugin + '-' + new Date().toISOString().replaceAll(':','-') + '.json'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60000)
       message = 'Backup preparato. Verifica il file nei download.'
@@ -57,19 +57,23 @@
 
 <details>
   <summary>Backup e ripristino</summary>
-  {#if progress}
+  {#if plugin === 'EPUB'}
     <p>Il JSON contiene titoli, autori, impronte dei file, progressi, sottolineature, note e citazioni in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
+  {:else if plugin === 'Tracker'}
+    <p>Il JSON contiene in chiaro le spunte salvate e gli eventuali aggiornamenti del catalogo.</p>
   {:else}
-  <p>Il file JSON contiene tutti i ricordi salvati, anche quelli esclusi dalla ricerca. È in chiaro. Conservalo in un luogo sicuro.</p>
+    <p>Il file JSON contiene tutti i ricordi salvati, anche quelli esclusi dalla ricerca. È in chiaro. Conservalo in un luogo sicuro.</p>
   {/if}
   <fieldset disabled={disabled || busy}>
     <button onclick={download}>Esporta backup</button>
-    {#if !progress}
+    {#if plugin === 'Ricordi'}
       <button class="light" onclick={() => choose('import')}>Importa backup</button>
     {/if}
     <button class="light" onclick={() => choose('merge')}>Unisci backup</button>
-    {#if progress}
+    {#if plugin === 'EPUB'}
       <p>Per ogni libro resta la posizione salvata più di recente. Per ogni sezione prevale l’intero gruppo di note e sottolineature più recente.</p>
+    {:else if plugin === 'Tracker'}
+      <p>Per ogni fiore prevale l’ultima modifica, anche se hai tolto la spunta. Il catalogo viene confrontato separatamente.</p>
     {:else}
       <p>Con <strong>Importa</strong> i conflitti generano copie. Con <strong>Unisci</strong> prevale la modifica più recente per ogni ricordo.</p>
     {/if}

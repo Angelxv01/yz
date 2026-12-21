@@ -19,7 +19,8 @@ export const backupPolicy: BackupPolicy = {
     if (row.id === 'catalog') validate(JSON.parse(row.text))
     else if (!row.id.startsWith('flower:') || !['0','1'].includes(row.text)) throw Error('Voce non valida')
   },
-  replace: (incoming, local) => incoming.date > local.date
+  replace: (incoming, local) => Date.parse(incoming.date) > Date.parse(local.date),
+  modifiedAt: row => row.date
 }
 export function activate(storage: Storage) {
   const save = (id:string,title:string,text:string) => storage.put({id,title,text,date:new Date().toISOString()})
