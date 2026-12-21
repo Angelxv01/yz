@@ -102,7 +102,7 @@
   </article>
   <article>
     <div class="art garden" aria-hidden="true">
-      <Flower color="粉色"/><Flower color="白色"/><Flower color="黄色"/>
+      <Flower name="粉月季" color="粉色"/><Flower name="黄向日葵" color="黄色"/><Flower name="白冰凌花" color="白色"/>
     </div>
     <div><small>Petit Planet · 星布谷地</small>
       <h2>{trackerPlugin.name}</h2>

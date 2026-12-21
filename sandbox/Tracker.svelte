@@ -61,7 +61,7 @@
       <div class="grid">
         {#each visible as f (f.name)}
           <label>
-            <Flower color={f.colors[0]}/>
+            <Flower name={f.name} color={f.colors[0]}/>
             <div><b>{f.name}</b><br/>{recipes.get(f.name)?.join(' × ') ?? f.colors.join(' · ')}</div>
             <input type="checkbox" disabled={busy} checked={album?.owned.has(f.name)}
               onchange={e=>{
@@ -75,7 +75,7 @@
     {/if}
   {/each}
 </div>
-<p>Spunte salvate su questo browser. Catalogo cinese di <a href="https://github.com/Petitopia/Planet-Plugin/tree/HEAD/resources/data-full">Petitopia</a>. Simboli illustrativi.</p>
+<p>Spunte salvate su questo browser. Catalogo cinese di <a href="https://github.com/Petitopia/Planet-Plugin/tree/HEAD/resources/data-full">Petitopia</a>. Icone di gioco © HoYoverse.</p>
 <Backup backup={session.backup} disabled={busy} restored={()=>run()}/>
 <style>
  .line,nav,.hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -90,7 +90,7 @@
  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,276px),1fr));gap:10px}
  label{cursor:pointer;display:flex;align-items:center;gap:10px;background:white;border:1px solid #dce1da;border-radius:16px;padding:14px;font:13px/1.6 system-ui}
  label:has(:checked){background:#e5efda;border-color:#acc796}
- label :global(svg){width:44px;flex-shrink:0}
+ label :global(img),label :global(svg){width:58px;flex-shrink:0}
  label b{font-size:17px}
  input{width:21px;height:21px;margin:0 0 0 auto;accent-color:#215949;flex-shrink:0}
  p{max-width:none;margin-top:32px}
