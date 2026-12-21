@@ -1,6 +1,7 @@
 export interface RecordData {
   id: string
   date: string
+  updatedAt?: string
   title: string
   text: string
 }
@@ -20,6 +21,7 @@ export interface Storage {
 export interface BackupPolicy {
   validate(row: RecordData): void
   replace(incoming: RecordData, local: RecordData): boolean
+  modifiedAt?(row: RecordData): string | undefined
 }
 
 export interface Plugin<T> {

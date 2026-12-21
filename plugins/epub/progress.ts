@@ -28,7 +28,8 @@ function decode(row: RecordData): Position {
 
 export const backupPolicy = {
   validate: (row: RecordData) => row.id.startsWith('marks:') ? decodeAnnotations(row) : decode(row),
-  replace: (incoming: RecordData, local: RecordData) => incoming.date > local.date
+  replace: (incoming: RecordData, local: RecordData) => Date.parse(incoming.date) > Date.parse(local.date),
+  modifiedAt: (row: RecordData) => row.date
 }
 
 export function activate(storage: Storage) {

@@ -34,8 +34,14 @@ Avviare la Sandbox con `pnpm dev` o generare `dist/YZ-Sandbox.html` con `pnpm bu
 
 I test usano IndexedDB simulato. Il test manuale in Chromium via HTTP copre le funzioni del diario. Restano da misurare le prestazioni. Il contratto iniziale di archiviazione copre record testuali datati. I permessi verificano l'accesso al servizio del Core e non costituiscono isolamento di sicurezza per codice esterno. PWA e applicazioni native sono previste nelle fasi successive.
 
+## Backup di Ricordi
+
+In **Backup e ripristino**, scegli **Importa backup** per tenere copie dei conflitti oppure **Unisci backup** per conservare la versione più recente di ogni ricordo. Controlla l’anteprima e conferma. L’unione aggiunge anche i ricordi presenti solo nel file, compresi quelli eliminati dal dispositivo.
+
+I backup con la data di ultima modifica (`updatedAt`) usano il formato JSON versione 2. Puoi ancora importare i file versione 1. Se le date di modifica coincidono o ne manca una, l’unione mantiene la versione locale.
+
 ## Lettore EPUB
 
-Scegli **Apri EPUB** e seleziona o trascina un libro senza DRM. Il lettore mostra una sezione alla volta con testo ridimensionabile, immagini e collegamenti interni. Identifica il file tramite SHA-256 e salva automaticamente i progressi in IndexedDB. Il libro resta sul dispositivo. Per trasferire le posizioni, chiudi il libro, apri **Backup e ripristino**, esporta il JSON e importalo nello stesso plugin sul dispositivo di destinazione. Riapri una copia identica del file, anche rinominata.
+Scegli **Apri EPUB** e seleziona o trascina un libro senza DRM. Il lettore mostra una sezione alla volta con testo ridimensionabile, immagini e collegamenti interni. Identifica il file tramite SHA-256 e salva automaticamente i progressi in IndexedDB. Il libro resta sul dispositivo. Per trasferire le posizioni, chiudi il libro, apri **Backup e ripristino**, esporta il JSON e scegli **Unisci backup** nello stesso plugin sul dispositivo di destinazione. Controlla l’anteprima e conferma l’unione. Per ogni libro prevale la posizione salvata più di recente. A parità di data resta la versione locale. Riapri una copia identica del file, anche rinominata.
 
 Seleziona del testo e scegli **Sottolinea** oppure **+ Nota**. Tocca una sottolineatura per leggere le note, aggiungerne altre o eliminare la sottolineatura con tutte le sue note. Il backup JSON include anche le note e le citazioni in chiaro. In caso di conflitto, per ciascuna sezione prevale l’intero gruppo di annotazioni più recente.

@@ -24,6 +24,8 @@
 - [Fiori e incroci di Petit Planet](decisioni/tracker-petit-planet.md)
 - [Catalogo locale di Tracker](decisioni/tracker-catalogo.md)
 - [Backup e ripristino](decisioni/backup.md)
+- [Unione dei backup di Ricordi](decisioni/merge-backup.md)
+- [Unione dei backup EPUB](decisioni/merge-backup-epub.md)
 
 ## Prove e distribuzione
 

@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { createBackup } from '../packages/core/backup.ts'
   type Backup = ReturnType<typeof createBackup>
-  let { backup, disabled, restored = () => {}, progress = false }: {
-    backup: Backup, disabled: boolean, restored?: () => void, progress?: boolean
+  let { backup, disabled, restored = () => {}, progress = false, editing = '' }: {
+    backup: Backup, disabled: boolean, restored?: () => void, progress?: boolean, editing?: string
   } = $props()
   let plan = $state.raw<Awaited<ReturnType<Backup['preview']>>>()
   let busy = $state(false), message = $state('')
   let input: HTMLInputElement
+  let mode: 'import' | 'merge' = 'import'
 
   async function perform(task: () => Promise<void>) {
     busy = true
@@ -28,13 +29,17 @@
       message = 'Backup preparato. Verifica il file nei download.'
     })
   }
+  function choose(action: typeof mode) {
+    mode = action
+    input.click()
+  }
   function read() {
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
     plan = undefined
     perform(async () => {
-      plan = await backup.preview(await file.text())
+      plan = await backup.preview(await file.text(), mode)
     })
   }
   function restore() {
@@ -43,7 +48,8 @@
     perform(async () => {
       await selected.confirm()
       plan = undefined
-      message = progress ? 'Progressi ripristinati e sezioni annotate: ' + (selected.added + selected.updated) : 'Ripristino completato. Ricordi aggiunti: ' + selected.added
+      if (selected.mode === 'merge') message = `Backup unito. Aggiunti: ${selected.added} · Aggiornati: ${selected.updated}`
+      else message = 'Ripristino completato. Ricordi aggiunti: ' + selected.added
       restored()
     })
   }
@@ -58,17 +64,31 @@
   {/if}
   <fieldset disabled={disabled || busy}>
     <button onclick={download}>Esporta backup</button>
-    <button class="light" onclick={() => input.click()}>Importa backup</button>
+    {#if !progress}
+      <button class="light" onclick={() => choose('import')}>Importa backup</button>
+    {/if}
+    <button class="light" onclick={() => choose('merge')}>Unisci backup</button>
+    {#if progress}
+      <p>Per ogni libro resta la posizione salvata più di recente. Per ogni sezione prevale l’intero gruppo di note e sottolineature più recente.</p>
+    {:else}
+      <p>Con <strong>Importa</strong> i conflitti generano copie. Con <strong>Unisci</strong> prevale la modifica più recente per ogni ricordo.</p>
+    {/if}
     <input hidden type="file" accept=".json,application/json" bind:this={input} onchange={read}>
     {#if plan}
-      {#if progress}
-        <p>Nuovi: {plan.added} · Da aggiornare: {plan.updated} · Invariati: {plan.skipped}</p>
-        <p>Vince la posizione più recente per libro. Per ogni sezione, la versione più recente delle annotazioni sostituisce quella precedente.</p>
+      {#if plan.mode === 'merge'}
+        <p>Da aggiungere: {plan.added} · Da aggiornare: {plan.updated} · Invariati: {plan.skipped}</p>
+        {#if plan.conflicts}
+          <p>Conflitti con data di modifica mancante o identica: {plan.conflicts}. Restano le versioni locali.</p>
+        {/if}
       {:else}
       <p>Da aggiungere: {plan.added} · Già presenti: {plan.skipped} · Conflitti: {plan.conflicts}</p>
       <p>Le voci attuali restano intatte. Le versioni in conflitto vengono aggiunte come copie.</p>
       {/if}
-      {#if plan.added || plan.updated}<button onclick={restore}>Conferma ripristino</button>{/if}
+      {#if editing && plan.replaces(editing)}
+        <p>Stai modificando un ricordo da aggiornare. Salva e ripeti l’anteprima oppure annulla la modifica prima di unire.</p>
+      {:else if plan.added || plan.updated}
+        <button onclick={restore}>{plan.mode === 'merge' ? 'Conferma unione' : 'Conferma ripristino'}</button>
+      {/if}
       <button class="light" onclick={() => plan = undefined}>Annulla</button>
     {/if}
   </fieldset>
