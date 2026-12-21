@@ -6,6 +6,7 @@ function entry(id: string, draft: Draft) {
   if (!draft.text.trim()) throw new Error('Testo obbligatorio')
   return {
     id,
+    updatedAt: new Date().toISOString(),
     text: draft.text,
     title: draft.title?.trim() ?? '',
     date: (draft.date ?? new Date()).toISOString()

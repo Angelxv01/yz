@@ -76,7 +76,7 @@
   {/each}
 </div>
 <p>Spunte salvate su questo browser. Catalogo cinese di <a href="https://github.com/Petitopia/Planet-Plugin/tree/HEAD/resources/data-full">Petitopia</a>. Icone di gioco © HoYoverse.</p>
-<Backup backup={session.backup} disabled={busy} restored={()=>run()}/>
+<Backup plugin="Tracker" backup={session.backup} disabled={busy} restored={()=>run()}/>
 <style>
  .line,nav,.hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .line,.hero{justify-content:space-between}

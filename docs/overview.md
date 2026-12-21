@@ -23,7 +23,14 @@
 - [Catalogo e interfaccia per gioco](decisioni/tracker-giochi.md)
 - [Fiori e incroci di Petit Planet](decisioni/tracker-petit-planet.md)
 - [Catalogo locale di Tracker](decisioni/tracker-catalogo.md)
+- [Lettore EPUB](decisioni/epub.md)
+- [Vista di lettura EPUB](decisioni/epub-schermo.md)
+- [Progressi di lettura EPUB](decisioni/epub-progressi.md)
+- [Note e sottolineature EPUB](decisioni/epub-annotazioni.md)
 - [Backup e ripristino](decisioni/backup.md)
+- [Unione dei backup di Ricordi](decisioni/merge-backup.md)
+- [Unione dei backup EPUB](decisioni/merge-backup-epub.md)
+- [Unione dei backup di Tracker](decisioni/merge-backup-tracker.md)
 
 ## Prove e distribuzione
 
@@ -36,7 +43,3 @@
 - [Ciclo di vita delle chat](decisioni/ciclo-chat.md)
 - [Organizzazione delle chat](decisioni/nomi-chat.md)
 - [Altre AI gratuite](decisioni/ai-gratuite.md)
-- [Lettore EPUB](decisioni/epub.md)
-- [Vista di lettura EPUB](decisioni/epub-schermo.md)
-- [Progressi di lettura EPUB](decisioni/epub-progressi.md)
-- [Note e sottolineature EPUB](decisioni/epub-annotazioni.md)
