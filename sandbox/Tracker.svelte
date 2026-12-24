@@ -1,11 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { activate } from '../plugins/tracker/tracker.ts'
-  import type { createBackup } from '../packages/core/backup.ts'
-  import Backup from './Backup.svelte'
   import Flower from './Flower.svelte'
   type API = ReturnType<typeof activate>
-  let {session,close}:{session:{api:API,backup:ReturnType<typeof createBackup>},close:()=>void}=$props()
+  let {session,close}:{session:{api:API},close:()=>void}=$props()
   let album=$state.raw<Awaited<ReturnType<API['read']>>>()
   let family=$state(''), missing=$state(false), hybrids=$state(false), busy=$state(false), message=$state('')
   const flowers=$derived(album?.data.flowers ?? [])
@@ -76,7 +74,6 @@
   {/each}
 </div>
 <p>Spunte salvate su questo browser. Catalogo cinese di <a href="https://github.com/Petitopia/Planet-Plugin/tree/HEAD/resources/data-full">Petitopia</a>. Icone di gioco © HoYoverse.</p>
-<Backup plugin="Tracker" backup={session.backup} disabled={busy} restored={()=>run()}/>
 <style>
  .line,nav,.hero{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .line,.hero{justify-content:space-between}

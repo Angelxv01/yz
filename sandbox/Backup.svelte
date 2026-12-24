@@ -1,13 +1,12 @@
 <script lang="ts">
-  import type { createBackup } from '../packages/core/backup.ts'
-  type Backup = ReturnType<typeof createBackup>
-  let { backup, disabled, restored = () => {}, plugin, editing = '' }: {
-    backup: Backup, disabled: boolean, restored?: () => void, plugin: 'Ricordi' | 'EPUB' | 'Tracker' | 'Fitness', editing?: string
-  } = $props()
+  import type { createUnifiedBackup } from '../packages/core/backup.ts'
+  type Backup = ReturnType<typeof createUnifiedBackup>
+  let { backup, busy = $bindable(false) }: { backup: Backup, busy: boolean } = $props()
   let plan = $state.raw<Awaited<ReturnType<Backup['preview']>>>()
-  let busy = $state(false), message = $state('')
+  let message = $state('')
+  let selected = $state<string[]>([])
+  let action: 'import' | 'merge' = 'import'
   let input: HTMLInputElement
-  let mode: 'import' | 'merge' = 'import'
 
   async function perform(task: () => Promise<void>) {
     busy = true
@@ -23,14 +22,14 @@
       const blob = new Blob([await backup.exportJSON()], {type:'application/json'})
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
-      link.download = plugin + '-' + new Date().toISOString().replaceAll(':','-') + '.json'
+      link.download = 'YZ-' + new Date().toISOString().replaceAll(':','-') + '.json'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 60000)
       message = 'Backup preparato. Verifica il file nei download.'
     })
   }
-  function choose(action: typeof mode) {
-    mode = action
+  function choose(mode: typeof action) {
+    action = mode
     input.click()
   }
   function read() {
@@ -39,63 +38,58 @@
     if (!file) return
     plan = undefined
     perform(async () => {
-      plan = await backup.preview(await file.text(), mode)
+      plan = await backup.preview(await file.text(), action)
+      selected = plan.summaries.map(entry => entry.plugin)
     })
   }
   function restore() {
-    const selected = plan
-    if (!selected) return
+    const preview = plan
+    if (!preview || !selected.length) return
     perform(async () => {
-      await selected.confirm()
+      await preview.confirm(selected)
       plan = undefined
-      if (selected.mode === 'merge') message = `Backup unito. Aggiunti: ${selected.added} · Aggiornati: ${selected.updated}`
-      else message = 'Ripristino completato. Ricordi aggiunti: ' + selected.added
-      restored()
+      message = preview.mode === 'merge' ? 'Unione completata.' : 'Ripristino completato.'
     })
   }
 </script>
 
 <details>
-  <summary>Backup e ripristino</summary>
-  {#if plugin === 'Fitness'}
-    <p>Il backup contiene programmi, sessioni, misure e note di tutte le settimane in chiaro. Conservalo in un luogo sicuro.</p>
-  {:else if plugin === 'EPUB'}
-    <p>Il JSON contiene titoli, autori, impronte dei file, progressi, sottolineature, note e citazioni in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
-  {:else if plugin === 'Tracker'}
-    <p>Il JSON contiene in chiaro le spunte salvate e gli eventuali aggiornamenti del catalogo.</p>
-  {:else}
-    <p>Il file JSON contiene tutti i ricordi salvati, anche quelli esclusi dalla ricerca. È in chiaro. Conservalo in un luogo sicuro.</p>
-  {/if}
-  <fieldset disabled={disabled || busy}>
+  <summary>Backup unico di YZ</summary>
+  <p>Un solo JSON per tutti i ricordi, i progressi EPUB, le sottolineature, le note e le citazioni. Include titoli, autori, impronte dei file, spunte e aggiornamenti del catalogo Tracker, schede, misure e programmi Fitness. I libri restano esclusi.</p>
+  <p>Il file è in chiaro. Conservalo in un luogo sicuro. Puoi importare anche i vecchi backup dei singoli plugin.</p>
+  <p>Per Ricordi, <strong>Importa</strong> crea copie in caso di conflitto e <strong>Unisci</strong> conserva la modifica più recente. Gli altri plugin applicano sempre le proprie regole di unione.</p>
+  <fieldset disabled={busy}>
     <button onclick={download}>Esporta backup</button>
-    {#if plugin === 'Ricordi'}
-      <button class="light" onclick={() => choose('import')}>Importa backup</button>
-    {/if}
+    <button class="light" onclick={() => choose('import')}>Importa backup</button>
     <button class="light" onclick={() => choose('merge')}>Unisci backup</button>
-    {#if plugin === 'Fitness'}
-      <p>Schede e programmi si uniscono separatamente. Per ogni lunedì prevale la versione più recente di ciascuno.</p>
-    {:else if plugin === 'EPUB'}
-      <p>Per ogni libro resta la posizione salvata più di recente. Per ogni sezione prevale l’intero gruppo di note e sottolineature più recente.</p>
-    {:else if plugin === 'Tracker'}
-      <p>Per ogni fiore prevale l’ultima modifica, anche se hai tolto la spunta. Il catalogo viene confrontato separatamente.</p>
-    {:else}
-      <p>Con <strong>Importa</strong> i conflitti generano copie. Con <strong>Unisci</strong> prevale la modifica più recente per ogni ricordo.</p>
-    {/if}
     <input hidden type="file" accept=".json,application/json" bind:this={input} onchange={read}>
     {#if plan}
-      {#if plan.mode === 'merge'}
-        <p>Da aggiungere: {plan.added} · Da aggiornare: {plan.updated} · Invariati: {plan.skipped}</p>
-        {#if plan.conflicts}
-          <p>Conflitti con data di modifica mancante o identica: {plan.conflicts}. Restano le versioni locali.</p>
+      <h3>{plan.mode === 'merge' ? 'Anteprima unione' : 'Anteprima importazione'}</h3>
+      <p>Seleziona i plugin da includere. Gli altri archivi rimarranno invariati.</p>
+      {#each plan.summaries as entry (entry.plugin)}
+        <label><input type="checkbox" value={entry.plugin} bind:group={selected}> {entry.name}</label>
+        <p>Da aggiungere: {entry.added} · Da aggiornare: {entry.updated} · Invariati: {entry.skipped}</p>
+        {#if entry.conflicts}
+          {#if entry.mode === 'import'}
+            <p>Le aggiunte includono {entry.conflicts} copie per conflitti. Le voci locali restano intatte.</p>
+          {:else}
+            <p>Conflitti con data identica o mancante: {entry.conflicts}. Restano le versioni locali.</p>
+          {/if}
         {/if}
-      {:else}
-      <p>Da aggiungere: {plan.added} · Già presenti: {plan.skipped} · Conflitti: {plan.conflicts}</p>
-      <p>Le voci attuali restano intatte. Le versioni in conflitto vengono aggiunte come copie.</p>
-      {/if}
-      {#if editing && plan.replaces(editing)}
-        <p>Stai modificando un ricordo da aggiornare. Salva e ripeti l’anteprima oppure annulla la modifica prima di unire.</p>
-      {:else if plan.added || plan.updated}
+        {#if entry.plugin === 'epub'}
+          <p>Per ogni libro prevale la posizione più recente. Per ogni sezione prevale il gruppo di annotazioni più recente. Riapri lo stesso EPUB dopo il ripristino.</p>
+        {:else if entry.plugin === 'yz.tracker'}
+          <p>Prevale la modifica più recente per ogni fiore, comprese le spunte rimosse. Il catalogo è confrontato separatamente.</p>
+        {:else if entry.plugin === 'yz.fitness'}
+          <p>Per ciascun lunedì prevalgono la scheda e il programma più recenti, confrontati separatamente.</p>
+        {/if}
+      {/each}
+      {#if !selected.length}
+        <p>Seleziona almeno un plugin.</p>
+      {:else if plan.summaries.some(entry => selected.includes(entry.plugin) && (entry.added || entry.updated))}
         <button onclick={restore}>{plan.mode === 'merge' ? 'Conferma unione' : 'Conferma ripristino'}</button>
+      {:else}
+        <p>Nessuna modifica da applicare.</p>
       {/if}
       <button class="light" onclick={() => plan = undefined}>Annulla</button>
     {/if}
@@ -104,6 +98,8 @@
 </details>
 <style>
   details{margin-top:20px;padding:14px 18px;background:#ebf1eb;border-radius:12px}
+  label{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;padding:12px 0 4px;border-top:1px solid #cbd9ce}
+  input[type=checkbox]{width:19px;height:19px;margin:0;padding:0;accent-color:#164d40}
   summary{cursor:pointer;font-weight:600}
   p{max-width:65ch;margin-bottom:12px}
   button{margin:4px 0}

@@ -86,7 +86,7 @@
 {:else if album}
   <Tracker session={album} close={() => { album?.close(); album = undefined; status = 'Tracker chiuso' }} />
 {:else if reader}
-  <Reader api={reader.api} backup={reader.backup} close={() => { reader?.close(); reader = undefined; status = 'Lettore chiuso' }} />
+  <Reader api={reader.api} close={() => { reader?.close(); reader = undefined; status = 'Lettore chiuso' }} />
 {:else if !session}
   <h1>Plugin disponibili</h1>
   <div class="plugins">
@@ -130,6 +130,7 @@
     </div>
   </article>
   </div>
+  <Backup backup={core.backup} bind:busy />
 {:else}
   <div class="line"><h1>Ricordi</h1>
     <button class="light" disabled={busy} onclick={() => {
@@ -145,7 +146,6 @@
       report('Chiusura',start)
     }}>Chiudi plugin ×</button>
   </div>
-  <Backup plugin="Ricordi" backup={session.backup} {editing} disabled={busy} restored={() => {query = ""; limit = 20; refresh()}} />
   <section>
     <form onsubmit={e => {e.preventDefault(); save()}}>
       <fieldset disabled={busy}>
