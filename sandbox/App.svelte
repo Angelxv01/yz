@@ -1,4 +1,6 @@
 <script lang="ts">
+  import fitness from '../plugins/fitness/index.ts'
+  import Fitness from './Fitness.svelte'
   import tracker from '../plugins/tracker/index.ts'
   import Tracker from './Tracker.svelte'
   import Flower from './Flower.svelte'
@@ -17,6 +19,8 @@
   let reader = $state.raw<Awaited<ReturnType<typeof openReader>>>()
   const openTracker = core.register(tracker)
   let album = $state.raw<Awaited<ReturnType<typeof openTracker>>>()
+  const openFitness = core.register(fitness)
+  let journal = $state.raw<Awaited<ReturnType<typeof openFitness>>>()
   const [plugin, readerPlugin, trackerPlugin] = core.list()
   let session = $state.raw<Awaited<ReturnType<typeof open>>>()
   let rows = $state<RecordData[]>([])
@@ -77,7 +81,9 @@
 
 <header><b>YZ</b> Playground <small>Sandbox</small></header>
 <main>
-{#if album}
+{#if journal}
+  <Fitness session={journal} close={() => { journal?.close(); journal = undefined; status = 'Fitness chiuso' }} />
+{:else if album}
   <Tracker session={album} close={() => { album?.close(); album = undefined; status = 'Tracker chiuso' }} />
 {:else if reader}
   <Reader api={reader.api} backup={reader.backup} close={() => { reader?.close(); reader = undefined; status = 'Lettore chiuso' }} />
@@ -108,6 +114,19 @@
       <h2>{trackerPlugin.name}</h2>
       <p>Spunta i fiori che hai e scopri gli incroci che ti mancano.</p>
       <button disabled={busy} onclick={() => run('Apertura', async () => { album = await openTracker() })}>Apri Tracker　↗</button>
+    </div>
+  </article>
+  <article>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 180 140" width="180" fill="none" stroke="#164d40" stroke-width="14" stroke-linecap="round">
+        <path d="M32 114V86M71 114V61M110 114V73M149 114V28"/>
+        <path d="M32 59L71 34L110 46L135 18" stroke="#d67b48" stroke-width="5"/>
+      </svg>
+    </div>
+    <div><small>Diario settimanale</small>
+      <h2>{fitness.manifest.name}</h2>
+      <p>Registra misure e allenamenti. Copia o stampa il report della settimana.</p>
+      <button disabled={busy} onclick={() => run('Apertura', async () => { journal = await openFitness() })}>Apri Fitness　↗</button>
     </div>
   </article>
   </div>
@@ -165,5 +184,5 @@
   </section>
 {/if}
 {#if error}<p role="alert">{error}</p>{/if}
-{#if !reader && !album}<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>{/if}
+{#if !reader && !album && !journal}<footer><span>●　Dati locali su questo browser</span><output>{status}</output></footer>{/if}
 </main>
