@@ -1,12 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { blank, monday, shift, ratings, type activate } from '../plugins/fitness/log.ts'
-  import type { createBackup } from '../packages/core/backup.ts'
   import { applySessions, label, modes, sessionsAt, type Plan, type Session as Definition } from '../plugins/fitness/schedule.ts'
   import FitnessSessions from './FitnessSessions.svelte'
-  import Backup from './Backup.svelte'
 
-  type Session = {api: ReturnType<typeof activate>, backup: ReturnType<typeof createBackup>}
+  type Session = {api: ReturnType<typeof activate>}
   let {session,close}: {session: Session, close: () => void} = $props()
   let id = $state(monday()), week = $state(blank()), prev = $state(blank())
   let plans = $state.raw<Plan[]>([])
@@ -151,7 +149,6 @@
         </div>
         <p role="status">{message}</p>
         {#if dirty}<p>Anteprima con modifiche non salvate.</p>{/if}
-        <Backup plugin="Fitness" backup={session.backup} disabled={busy || dirty} restored={() => load(id)}/>
       </div>
     </div>
   </section>

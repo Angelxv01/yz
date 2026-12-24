@@ -6,13 +6,11 @@
   import Annotations from './Annotations.svelte'
   import { paint } from './underlines.ts'
   import type { Highlight } from '../plugins/epub/annotations.ts'
-  import Backup from './Backup.svelte'
-  import type { createBackup } from '../packages/core/backup.ts'
   import { percentage, type activate } from '../plugins/epub/progress.ts'
   import { textPosition } from './textPosition.ts'
 
-  let { api, backup, close }: {
-    api: ReturnType<typeof activate>, backup: ReturnType<typeof createBackup>, close: () => void
+  let { api, close }: {
+    api: ReturnType<typeof activate>, close: () => void
   } = $props()
   let chapter = $state.raw<HTMLElement>()
   let items = $state.raw<Highlight[]>([])
@@ -227,10 +225,6 @@
     </nav>
   {/if}
 </div>
-
-{#if !book}
-  <Backup plugin="EPUB" {backup} disabled={message === 'Apertura…'} />
-{/if}
 
 <style>
   .progress { font-size:14px; text-align:center; font-variant-numeric:tabular-nums }

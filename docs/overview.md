@@ -31,6 +31,8 @@
 - [Progressi di lettura EPUB](decisioni/epub-progressi.md)
 - [Note e sottolineature EPUB](decisioni/epub-annotazioni.md)
 - [Backup e ripristino](decisioni/backup.md)
+- [Backup unico dalla Home](decisioni/backup-unico.md)
+- [Ripristino selettivo dalla Home](decisioni/ripristino-selettivo.md)
 - [Unione dei backup di Ricordi](decisioni/merge-backup.md)
 - [Unione dei backup EPUB](decisioni/merge-backup-epub.md)
 - [Unione dei backup di Tracker](decisioni/merge-backup-tracker.md)
