@@ -23,6 +23,9 @@
 - [Catalogo e interfaccia per gioco](decisioni/tracker-giochi.md)
 - [Fiori e incroci di Petit Planet](decisioni/tracker-petit-planet.md)
 - [Catalogo locale di Tracker](decisioni/tracker-catalogo.md)
+- [Fitness, diario settimanale](decisioni/fitness.md)
+- [Programmazione delle sessioni Fitness](decisioni/fitness-sessioni.md)
+- [Storico delle schede Fitness](decisioni/fitness-storico.md)
 - [Lettore EPUB](decisioni/epub.md)
 - [Vista di lettura EPUB](decisioni/epub-schermo.md)
 - [Progressi di lettura EPUB](decisioni/epub-progressi.md)
@@ -31,6 +34,7 @@
 - [Unione dei backup di Ricordi](decisioni/merge-backup.md)
 - [Unione dei backup EPUB](decisioni/merge-backup-epub.md)
 - [Unione dei backup di Tracker](decisioni/merge-backup-tracker.md)
+- [Unione dei backup di Fitness](decisioni/merge-backup-fitness.md)
 
 ## Prove e distribuzione
 

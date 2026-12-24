@@ -49,3 +49,7 @@ Seleziona del testo e scegli **Sottolinea** oppure **+ Nota**. Tocca una sottoli
 ## Backup di Tracker
 
 In **Backup e ripristino** scegli **Unisci backup** e controlla l’anteprima. Per ogni fiore conta l’ultima modifica, anche quando togli una spunta. Gli aggiornamenti del catalogo vengono confrontati separatamente. A parità di data resta la versione locale.
+
+## Fitness
+
+Apri **Fitness → Gestisci sessioni** e scegli se cambiare il [programma](docs/decisioni/fitness-sessioni.md) da un lunedì in poi o personalizzare [una sola settimana](docs/decisioni/fitness-storico.md). Per le modifiche alla singola scheda usa **Salva settimana**. Il [backup di Fitness](docs/decisioni/merge-backup-fitness.md) contiene programmi, sessioni e misure in chiaro.
