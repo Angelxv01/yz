@@ -2,7 +2,7 @@
   import type { createBackup } from '../packages/core/backup.ts'
   type Backup = ReturnType<typeof createBackup>
   let { backup, disabled, restored = () => {}, plugin, editing = '' }: {
-    backup: Backup, disabled: boolean, restored?: () => void, plugin: 'Ricordi' | 'EPUB' | 'Tracker', editing?: string
+    backup: Backup, disabled: boolean, restored?: () => void, plugin: 'Ricordi' | 'EPUB' | 'Tracker' | 'Fitness', editing?: string
   } = $props()
   let plan = $state.raw<Awaited<ReturnType<Backup['preview']>>>()
   let busy = $state(false), message = $state('')
@@ -57,7 +57,9 @@
 
 <details>
   <summary>Backup e ripristino</summary>
-  {#if plugin === 'EPUB'}
+  {#if plugin === 'Fitness'}
+    <p>Il backup contiene misure e note di tutte le settimane in chiaro. Conservalo in un luogo sicuro.</p>
+  {:else if plugin === 'EPUB'}
     <p>Il JSON contiene titoli, autori, impronte dei file, progressi, sottolineature, note e citazioni in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
   {:else if plugin === 'Tracker'}
     <p>Il JSON contiene in chiaro le spunte salvate e gli eventuali aggiornamenti del catalogo.</p>
@@ -70,7 +72,9 @@
       <button class="light" onclick={() => choose('import')}>Importa backup</button>
     {/if}
     <button class="light" onclick={() => choose('merge')}>Unisci backup</button>
-    {#if plugin === 'EPUB'}
+    {#if plugin === 'Fitness'}
+      <p>Per ciascuna settimana prevale la scheda salvata più di recente.</p>
+    {:else if plugin === 'EPUB'}
       <p>Per ogni libro resta la posizione salvata più di recente. Per ogni sezione prevale l’intero gruppo di note e sottolineature più recente.</p>
     {:else if plugin === 'Tracker'}
       <p>Per ogni fiore prevale l’ultima modifica, anche se hai tolto la spunta. Il catalogo viene confrontato separatamente.</p>
