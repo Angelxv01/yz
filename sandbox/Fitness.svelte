@@ -11,7 +11,8 @@
   let message = $state(''), error = $state('')
   let dirty = $derived(JSON.stringify(week) !== saved)
   let report = $derived(session.api.report(id,week,prev))
-  let form: HTMLFormElement
+  let form = $state<HTMLFormElement>()
+  let preview = $state<HTMLPreElement>()
   const canLeave = () => !dirty || confirm('Scartare le modifiche non salvate?')
 
   async function load(day: string) {
@@ -44,9 +45,13 @@
     finally { busy = false }
   }
   async function copy() {
-    if (!form.reportValidity()) return
+    if (!form?.reportValidity()) return
     try { await navigator.clipboard.writeText(report); message = 'Report copiato' }
-    catch { message = 'Seleziona il testo del report e copialo manualmente.' }
+    catch {
+      const selection = window.getSelection()
+      if (preview && selection) selection.selectAllChildren(preview)
+      message = 'Copia manualmente il testo selezionato.'
+    }
   }
 </script>
 
@@ -99,11 +104,11 @@
     </form>
     <div class="entry">
       <small>Report settimanale</small>
-      <pre>{report}</pre>
+      <pre bind:this={preview}>{report}</pre>
       <div class="controls">
         <div class="line">
           <button disabled={busy} onclick={copy}>Copia report</button>
-          <button class="light" disabled={busy} onclick={() => { if (form.reportValidity()) window.print() }}>Stampa / PDF</button>
+          <button class="light" disabled={busy} onclick={() => { if (form?.reportValidity()) window.print() }}>Stampa / PDF</button>
         </div>
         <p role="status">{message}</p>
         {#if dirty}<p>Anteprima con modifiche non salvate.</p>{/if}
