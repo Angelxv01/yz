@@ -58,7 +58,7 @@
 <details>
   <summary>Backup e ripristino</summary>
   {#if plugin === 'Fitness'}
-    <p>Il backup contiene misure e note di tutte le settimane in chiaro. Conservalo in un luogo sicuro.</p>
+    <p>Il backup contiene programmi, sessioni, misure e note di tutte le settimane in chiaro. Conservalo in un luogo sicuro.</p>
   {:else if plugin === 'EPUB'}
     <p>Il JSON contiene titoli, autori, impronte dei file, progressi, sottolineature, note e citazioni in chiaro. I libri restano esclusi. Dopo il ripristino riapri lo stesso EPUB.</p>
   {:else if plugin === 'Tracker'}
@@ -73,7 +73,7 @@
     {/if}
     <button class="light" onclick={() => choose('merge')}>Unisci backup</button>
     {#if plugin === 'Fitness'}
-      <p>Per ciascuna settimana prevale la scheda salvata più di recente.</p>
+      <p>Schede e programmi si uniscono separatamente. Per ogni lunedì prevale la versione più recente di ciascuno.</p>
     {:else if plugin === 'EPUB'}
       <p>Per ogni libro resta la posizione salvata più di recente. Per ogni sezione prevale l’intero gruppo di note e sottolineature più recente.</p>
     {:else if plugin === 'Tracker'}

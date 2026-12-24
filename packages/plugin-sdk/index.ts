@@ -9,7 +9,7 @@ export interface RecordData {
 export interface Storage {
   get(id: string): Promise<RecordData | undefined>
   put(row: RecordData): Promise<void>
-  snapshot(): Promise<RecordData[]>
+  snapshot(range?: { from: string, to: string }): Promise<RecordData[]>
   appendIfUnchanged(before: RecordData[], rows: RecordData[], updates?: RecordData[]): Promise<void>
   add(row: RecordData): Promise<void>
   replace(row: RecordData): Promise<void>

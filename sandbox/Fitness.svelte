@@ -1,12 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { blank, monday, shift, modes, sessions, ratings, type activate } from '../plugins/fitness/log.ts'
+  import { blank, monday, shift, ratings, type activate } from '../plugins/fitness/log.ts'
   import type { createBackup } from '../packages/core/backup.ts'
+  import { applySessions, label, modes, sessionsAt, type Plan, type Session as Definition } from '../plugins/fitness/schedule.ts'
+  import FitnessSessions from './FitnessSessions.svelte'
   import Backup from './Backup.svelte'
 
   type Session = {api: ReturnType<typeof activate>, backup: ReturnType<typeof createBackup>}
   let {session,close}: {session: Session, close: () => void} = $props()
   let id = $state(monday()), week = $state(blank()), prev = $state(blank())
+  let plans = $state.raw<Plan[]>([])
+  let managing = $state(false)
   let saved = $state(JSON.stringify(blank())), busy = $state(false), ready = $state(false)
   let message = $state(''), error = $state('')
   let dirty = $derived(JSON.stringify(week) !== saved)
@@ -20,7 +24,8 @@
     busy = true
     message = error = ''
     try {
-      const pair = await Promise.all([session.api.read(day),session.api.read(shift(day,-7))])
+      plans = await session.api.plans()
+      const pair = await Promise.all([session.api.read(day,plans),session.api.read(shift(day,-7),plans)])
       id = day
       week = pair[0]
       prev = pair[1]
@@ -37,13 +42,30 @@
     try {
       if (remove) {
         await session.api.remove(id)
-        week = blank()
+        week = blank(sessionsAt(plans,id))
       } else await session.api.save(id,week)
       saved = JSON.stringify(week)
       message = remove ? 'Scheda eliminata' : 'Salvato su questo dispositivo'
     } catch { error = 'Operazione non riuscita. Controlla i valori e riprova.' }
     finally { busy = false }
   }
+  async function updateSessions(rows: Definition[], from?: string) {
+    if (!from) {
+      week.workouts = applySessions(rows,week.workouts,false)
+      week.custom = true
+      message = 'Salva la settimana per confermare le sessioni.'
+      return
+    }
+    await session.api.schedule(from,rows)
+    plans = await session.api.plans()
+    if (id >= from && !week.custom && !plans.some(p => p.from > from && p.from <= id)) {
+      const stored = await session.api.read(id,plans)
+      week.workouts = applySessions(rows,week.workouts)
+      saved = JSON.stringify(stored)
+    }
+    message = 'Programma salvato dal ' + from.split('-').reverse().join('/')
+  }
+
   async function copy() {
     if (!form?.reportValidity()) return
     try { await navigator.clipboard.writeText(report); message = 'Report copiato' }
@@ -68,6 +90,10 @@
   {#if error}<p role="alert">{error}</p>{/if}
 </div>
 {#if ready}
+  {#if managing}
+    <FitnessSessions {id} {plans} workouts={week.workouts} custom={!!week.custom}
+      apply={updateSessions} close={() => managing = false}/>
+  {/if}
   <section>
     <form bind:this={form} oninput={() => message = ''} onsubmit={e => { e.preventDefault(); save() }}>
       <fieldset disabled={busy}>
@@ -75,20 +101,33 @@
         <h3>Peso mattutino · kg</h3>
         <div class="grid">
           {#each week.weights as _, i}
-            <input aria-label={'Pesata '+(i+1)} type="number" step="0.1" min="0.1" placeholder="—" bind:value={week.weights[i]}/>
+            <input aria-label={'Pesata '+(i+1)} type="number" step="any" min="0.1" placeholder="—" bind:value={week.weights[i]}/>
           {/each}
         </div>
         <div class="grid">
-          <label>Vita · cm<input type="number" min="0.1" step="0.1" bind:value={week.waist}/></label>
+          <label>Vita · cm<input type="number" min="0.1" step="any" bind:value={week.waist}/></label>
           <label>Passi medi / giorno<input type="number" min="0" bind:value={week.steps}/></label>
         </div>
-        <h3>Allenamenti</h3>
-        {#each sessions as label, i}
-          <label class="line">{label}
-            <select bind:value={week.workouts[i]}>
+        <div class="line training">
+          <h3>Allenamenti</h3>
+          <button class="light" type="button" onclick={() => managing = true}>Gestisci sessioni</button>
+        </div>
+        {#if week.custom}
+          <p>Sessioni personalizzate per questa settimana.</p>
+          <button type="button" class="light" onclick={() => {
+            week.workouts = applySessions(sessionsAt(plans,id),week.workouts)
+            delete week.custom
+            message = ''
+          }}>Ripristina programma</button>
+        {/if}
+        {#each week.workouts as workout (workout.id)}
+          <label class="line workout">{label(workout)}
+            <select bind:value={workout.status}>
               {#each modes as mode}<option>{mode}</option>{/each}
             </select>
           </label>
+        {:else}
+          <p>Nessun allenamento previsto.</p>
         {/each}
         <h3>Come è andata? · 1–10</h3>
         <div class="grid">
@@ -118,6 +157,9 @@
   </section>
 {/if}
 <style>
+  .training{margin:18px 0 10px}
+  .training h3{margin:0}
+  .workout{overflow-wrap:anywhere;gap:6px}
   .nav{margin-top:24px;gap:6px}
   .grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
   h3{margin:18px 0 10px}

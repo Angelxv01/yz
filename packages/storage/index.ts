@@ -10,7 +10,7 @@ export async function openStorage(pluginId: string): Promise<Storage> {
   return {
     get: id => db.get('records', id),
     async put(row) { await db.put('records', row) },
-    snapshot: () => db.getAll('records'),
+    snapshot: range => db.getAll('records', range && IDBKeyRange.bound(range.from,range.to)),
     async appendIfUnchanged(before, rows, updates = []) {
       const tx = db.transaction('records', 'readwrite')
       const current = await tx.store.getAll()
