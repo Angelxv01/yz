@@ -23,6 +23,7 @@
 - [Catalogo e interfaccia per gioco](decisioni/tracker-giochi.md)
 - [Fiori e incroci di Petit Planet](decisioni/tracker-petit-planet.md)
 - [Catalogo locale di Tracker](decisioni/tracker-catalogo.md)
+- [Fitness, diario settimanale](decisioni/fitness.md)
 - [Lettore EPUB](decisioni/epub.md)
 - [Vista di lettura EPUB](decisioni/epub-schermo.md)
 - [Progressi di lettura EPUB](decisioni/epub-progressi.md)
